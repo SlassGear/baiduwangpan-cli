@@ -747,7 +747,7 @@ BDP_PCS_SHA256_BAIDUPCS_GO_V4_0_2_WINDOWS_X64_ZIP=<64位hex> npm install   # 平
 | 操作 | 护栏 | 为什么 |
 |:--|:--|:--|
 | `bdp rm /` | **拒绝删网盘根目录** | 删根不是「删一个目录」—— 它让整个网盘在当前账号视图里空掉，且无法撤销 |
-| `bdp put` / `bdp shared put` | **拒绝上传凭证/身份类文件与目录**：按文件名（`config.json`、`.env`、`.npmrc`、`id_rsa`、`.git-credentials`、`pcs_config.json` …）和按位置（`~/.bdp` 的凭证、引擎默认配置目录、`.ssh`、`.gnupg`、云/gh 凭证、浏览器数据、`~/.bashrc` 等 shell 启动文件）；符号链接按真实位置判。上传目录时递归检查，含任意一项就整体拒绝（目录里的普通 `config.json` 放行，除非含 BDUSS/STOKEN） | 上传 = 复制到**可被分享**的网盘，等于凭证外泄 |
+| `bdp put` / `bdp shared put` | **拒绝上传凭证/身份类文件与目录**：按文件名（`.env`、`.npmrc`、`id_rsa`、`.git-credentials`、`pcs_config.json` …）和按位置（`~/.bdp` 的凭证、引擎默认配置目录、`.ssh`、`.gnupg`、云/gh 凭证、浏览器数据、`~/.bashrc` 等 shell 启动文件）；符号链接按真实位置判。上传 `config.json` 看内容：含登录态、令牌、密码等凭证字段才拒绝，模型或项目的普通配置放行。上传目录时递归检查，含任意一项就整体拒绝 | 上传 = 复制到**可被分享**的网盘，等于凭证外泄 |
 | `bdp get` / `gdownload` / `shared get` | **拒绝写入凭证/身份类路径、shell 启动文件、自启动目录与系统配置目录**；判最终落点并解析符号链接。目录下载另外要求落点不是这些位置的上级（如把远端 `.config` 下到 `~`） | 远端文件名由别人决定：覆盖凭证，或新建 `authorized_keys`、`.bashrc` 就能接管本机 |
 | MCP `bdp_remove` / `bdp_put` / `bdp_get` / `bdp_gdownload` | **与 CLI 同一套护栏**：拒绝删网盘根、拒绝上传凭证类本地文件、拒绝把 `outDir` 指向凭证目录 | 拒绝是结构化的 `code:-32002` `BDP_GUARD_DENIED`（`severity:"user-error"`，带 `reason`：`root-path` / `sensitive-local-upload` / `sensitive-local-write`）—— 是策略拒绝，不要原样重试 |
 | MCP `bdp_move` | 必须传 `confirm=true`（布尔） | 移动会让源路径消失（不等同拷贝） |

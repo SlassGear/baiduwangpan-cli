@@ -72,11 +72,17 @@ test("护栏: 上传时跟随符号链接判断真实位置", POSIX_ONLY, () => 
 
 test("护栏: 目录里有凭证文件则拒绝，普通项目目录与普通文件放行", () => {
   assert.equal(guard.assertSafeLocalUpload(at("project")), true, "普通 config.json 不应误伤整个目录");
+  assert.equal(guard.assertSafeLocalUpload(at("project/config.json")), true, "普通 config.json 单独上传也应放行");
+  assert.equal(guard.assertSafeLocalUpload(put("model/config.json", '{"eos_token_id":2,"pad_token":"<pad>","password":""}')), true);
   assert.equal(guard.assertSafeLocalUpload(at("project/src/index.js")), true);
   assert.equal(guard.assertSafeLocalUpload(at(".bdp/downloads")), true);
   assert.equal(guard.assertSafeLocalUpload(at("不存在.txt")), true, "不存在的文件交给引擎报错");
   put("backup/old/config.json", '{"bduss": "fake"}');
   noUpload(at("backup"));
+  noUpload(at("backup/old/config.json"));
+  for (const [i, text] of ['{"Cookie":"a=b"}', '{"auths":{"r.io":{"auth":"eA=="}}}', '{"api_key":"k"}', '{"accessToken" : "t"}'].entries()) {
+    noUpload(put("copies/" + i + "/config.json", text));
+  }
   put("webapp/.env");
   noUpload(at("webapp"));
   put("other-user/.ssh/key");
